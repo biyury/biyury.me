@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../content.config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const recentPosts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+function formatDate(d: Date): string {
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const yyyy = d.getUTCFullYear();
+  return `${mm}-${dd}-${yyyy}`;
+}
+---
+
+<BaseLayout>
+  <section class="page-container">
+    <div class="home-prose">
+      <p class="home-greeting">hi! i&rsquo;m biyury.</p>
+
+      <p>
+        i used to work in machine learning, and i&rsquo;m currently a student
+        exploring the intersection of artificial intelligence, technology, and
+        social policy.
+      </p>
+
+      <p>
+        this is my quiet corner of the internet where i publish a weekly piece
+        &mdash; sometimes a <a href="/writing">deep dive</a> into a paper or an
+        ai experiment, sometimes a project i built out of curiosity, and
+        sometimes a personal take on how technology reshapes society.
+      </p>
+    </div>
+
+    <div class="home-section">
+      <p class="section-label">things i believe in</p>
+      <ul class="beliefs-grid">
+        <li>curiosity compounds faster than credentials</li>
+        <li>writing in public sharpens how you think</li>
+        <li>technology is never socially neutral</li>
+        <li><em>stem and the humanities need each other</em></li>
+        <li>small weekly experiments beat waiting for perfection</li>
+        <li>stay readable to people outside your bubble</li>
+      </ul>
+    </div>
+
+    <div class="home-section">
+      <p class="section-label">things i like</p>
+      <p class="simple-text">
+        long essays with good footnotes, dark mode, weird side projects, reading
+        papers outside my lane, asking naive questions, well-structured
+        arguments, plain markdown, late-night rabbit holes, quiet websites.
+      </p>
+    </div>
+
+    <div class="home-section">
+      <p class="section-label">things i don&rsquo;t like</p>
+      <p class="simple-text">
+        pop-ups asking for your email before you&rsquo;ve read two paragraphs.
+      </p>
+    </div>
+
+    {
+      recentPosts.length > 0 && (
+        <div class="home-section">
+          <div class="recent-header">
+            <p class="section-label" style="margin: 0;">recent writing</p>
+            <a href="/writing" class="recent-all-link">
+              all writing &rarr;
+            </a>
+          </div>
+          <div class="recent-legend" aria-label="Topic color guide">
+            {CATEGORIES.map((category) => (
+              <a
+                href={`/writing?category=${encodeURIComponent(category)}`}
+                class="recent-legend-item"
+              >
+                <span class="cat-swatch" data-category={category} aria-hidden="true" />
+                <span>{category}</span>
+              </a>
+            ))}
+          </div>
+          <ul class="recent-list">
+            {recentPosts.map((post) => {
+              const isExternal = Boolean(post.data.externalUrl);
+              const href = isExternal
+                ? post.data.externalUrl
+                : `/writing/${post.id}`;
+              return (
+                <li class="recent-item">
+                  <a
+                    href={href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                  >
+                    <time class="recent-date" datetime={post.data.date.toISOString()}>
+                      {formatDate(post.data.date)}
+                    </time>
+                    <div>
+                      <span class="title-block recent-title" data-category={post.data.category}>
+                        {post.data.title}
+                      </span>
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )
+    }
+
+    <p class="home-contact-cta">
+      i love hearing from curious people and always try to write back.
+      <a href="/contact" class="inline-link">say hello!</a>
+      <span class="muted-note"> (you can find all my links there.)</span>
+    </p>
+  </section>
+</BaseLayout>

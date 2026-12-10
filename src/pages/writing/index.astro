@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES } from '../../content.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+function formatDate(d: Date): string {
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const yyyy = d.getUTCFullYear();
+  return `${mm}-${dd}-${yyyy}`;
+}
+---
+
+<BaseLayout title="Writing" description="Weekly essays, deep dives, and projects by biyury.">
+  <div class="writing-layout">
+    <aside class="writing-sidebar" aria-label="Filter writing by topic">
+      <ul class="legend-list">
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <button
+                type="button"
+                class="legend-btn"
+                data-filter-category={category}
+                aria-pressed="false"
+              >
+                <span class="cat-swatch" data-category={category} aria-hidden="true" />
+                <span>{category}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+
+    <section aria-label="Articles">
+      {
+        posts.length === 0 ? (
+          <p class="writing-empty">no articles published yet.</p>
+        ) : (
+          <ul class="essay-list" id="essay-list">
+            {posts.map((post) => {
+              const isExternal = Boolean(post.data.externalUrl);
+              const href = isExternal
+                ? post.data.externalUrl
+                : `/writing/${post.id}`;
+
+              return (
+                <li class="essay-item" data-category={post.data.category}>
+                  <div class="essay-row">
+                    <time class="essay-date" datetime={post.data.date.toISOString()}>
+                      {formatDate(post.data.date)}
+                    </time>
+                    <div>
+                      <a
+                        href={href}
+                        class="title-block essay-title-link"
+                        data-category={post.data.category}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                      >
+                        {post.data.title}
+                      </a>
+                      {isExternal && (
+                        <span class="external-mark" aria-label="External link">
+                          &#8599;
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+
+      <footer class="page-footer">
+        <a href="/">&larr; about</a>
+        <a href="/contact">contact</a>
+      </footer>
+    </section>
+  </div>
+
+  <script is:inline>
+    const buttons = Array.from(document.querySelectorAll('[data-filter-category]'));
+    const items = Array.from(document.querySelectorAll('.essay-item'));
+    const initialParam = new URLSearchParams(window.location.search).get('category');
+    const validCategories = buttons.map((b) => b.dataset.filterCategory);
+    let activeCategory =
+      initialParam && validCategories.includes(initialParam) ? initialParam : null;
+
+    function applyFilter() {
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.filterCategory === activeCategory;
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      items.forEach((item) => {
+        const match = !activeCategory || item.dataset.category === activeCategory;
+        item.classList.toggle('is-hidden', !match);
+      });
+    }
+
+    applyFilter();
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.filterCategory;
+        activeCategory = activeCategory === cat ? null : cat;
+        applyFilter();
+      });
+    });
+  </script>
+</BaseLayout>

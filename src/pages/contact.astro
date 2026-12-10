@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const channels = [
+  {
+    label: 'email',
+    handle: SITE.email,
+    url: `mailto:${SITE.email}`,
+    external: false,
+  },
+  {
+    label: SITE.socials.substack.label,
+    handle: SITE.socials.substack.handle,
+    url: SITE.socials.substack.url,
+    external: true,
+  },
+  {
+    label: SITE.socials.github.label,
+    handle: SITE.socials.github.handle,
+    url: SITE.socials.github.url,
+    external: true,
+  },
+  {
+    label: SITE.socials.x.label,
+    handle: SITE.socials.x.handle,
+    url: SITE.socials.x.url,
+    external: true,
+  },
+  {
+    label: SITE.socials.youtube.label,
+    handle: SITE.socials.youtube.handle,
+    url: SITE.socials.youtube.url,
+    external: true,
+  },
+  {
+    label: SITE.socials.linkedin.label,
+    handle: SITE.socials.linkedin.handle,
+    url: SITE.socials.linkedin.url,
+    external: true,
+  },
+];
+---
+
+<BaseLayout title="Contact" description="Where to find and message biyury.">
+  <section class="page-container">
+    <h1 class="page-title">say hello</h1>
+    <p class="page-lead contact-intro">
+      if something i wrote resonated, annoyed you, or sparked an idea &mdash; or
+      if you just want to talk about ai, tech policy, or creative projects
+      &mdash; feel free to reach out anywhere below.
+    </p>
+
+    <ul class="contact-list">
+      {
+        channels.map((ch) => (
+          <li>
+            <a
+              href={ch.url}
+              target={ch.external ? '_blank' : undefined}
+              rel={ch.external ? 'noopener noreferrer' : undefined}
+            >
+              <span class="contact-label">{ch.label}</span>
+              <span class="contact-handle">{ch.handle}</span>
+              <span class="contact-arrow" aria-hidden="true">
+                {ch.external ? '\u2197' : '\u2192'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <footer class="page-footer">
+      <a href="/">&larr; about</a>
+      <a href="/writing">writing</a>
+    </footer>
+  </section>
+</BaseLayout>
